@@ -13,7 +13,14 @@ const schema = z.object({
   address: z.string().min(5),
   courseName: z.string().min(3),
   courseDuration: z.string().min(2),
-  marks: z.coerce.number().min(0).max(100),
+  marks: z.coerce.number().min(0).max(10000),
+  guardianName: z.string().optional(),
+  honorific: z.string().optional(),
+  grade: z.string().optional(),
+  studyCentreName: z.string().optional(),
+  centreCode: z.string().optional(),
+  placeOfIssue: z.string().optional(),
+  certificateSerial: z.string().optional(),
   admissionDate: z.string().min(1, "Choose admission date"),
   completionDate: z.string().min(1, "Choose completion date"),
   photoUrl: z.string().optional()
@@ -27,6 +34,13 @@ const emptyDefaults = {
   courseName: "",
   courseDuration: "",
   marks: 0,
+  guardianName: "",
+  honorific: "",
+  grade: "",
+  studyCentreName: "",
+  centreCode: "",
+  placeOfIssue: "",
+  certificateSerial: "",
   admissionDate: "",
   completionDate: "",
   photoUrl: ""
@@ -83,6 +97,13 @@ export default function StudentForm({ onSaved, editingStudent, onCancelEdit }) {
         courseName: editingStudent.courseName ?? "",
         courseDuration: editingStudent.courseDuration ?? "",
         marks: editingStudent.marks ?? 0,
+        guardianName: editingStudent.guardianName ?? "",
+        honorific: editingStudent.honorific ?? "",
+        grade: editingStudent.grade ?? "",
+        studyCentreName: editingStudent.studyCentreName ?? "",
+        centreCode: editingStudent.centreCode ?? "",
+        placeOfIssue: editingStudent.placeOfIssue ?? "",
+        certificateSerial: editingStudent.certificateSerial ?? "",
         admissionDate: toInputDate(editingStudent.admissionDate),
         completionDate: toInputDate(editingStudent.completionDate),
         photoUrl: editingStudent.photoUrl ?? ""
@@ -115,6 +136,13 @@ export default function StudentForm({ onSaved, editingStudent, onCancelEdit }) {
       formData.append("courseName", values.courseName);
       formData.append("courseDuration", values.courseDuration);
       formData.append("marks", String(values.marks));
+      formData.append("guardianName", values.guardianName?.trim() ?? "");
+      formData.append("honorific", values.honorific?.trim() ?? "");
+      formData.append("grade", values.grade?.trim() ?? "");
+      formData.append("studyCentreName", values.studyCentreName?.trim() ?? "");
+      formData.append("centreCode", values.centreCode?.trim() ?? "");
+      formData.append("placeOfIssue", values.placeOfIssue?.trim() ?? "");
+      formData.append("certificateSerial", values.certificateSerial?.trim() ?? "");
       formData.append("admissionDate", values.admissionDate);
       formData.append("completionDate", values.completionDate);
       if (values.photoUrl) formData.append("photoUrl", values.photoUrl);
@@ -240,10 +268,82 @@ export default function StudentForm({ onSaved, editingStudent, onCancelEdit }) {
 
         <div className="flex flex-col gap-1">
           <label htmlFor="marks" className="text-sm font-medium text-slate-200">
-            Marks (0–100)
+            Marks secured (total / out of your scheme)
           </label>
-          <input id="marks" type="number" min={0} max={100} {...register("marks")} className={fieldClass} />
+          <input id="marks" type="number" min={0} max={10000} {...register("marks")} className={fieldClass} />
           {errors.marks && <p className="text-xs text-red-400">{errors.marks.message}</p>}
+        </div>
+
+        <div className="md:col-span-2 border-t border-white/10 pt-4 mt-2">
+          <h4 className="text-sm font-semibold text-slate-100 mb-3">Certificate details</h4>
+          <p className="text-xs text-slate-400 mb-4">
+            These fields appear on the official PDF certificate. Leave honorific blank to print “Mr./Ms./Mrs.” on the
+            certificate.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="honorific" className="text-sm font-medium text-slate-200">
+            Salutation (optional)
+          </label>
+          <select id="honorific" {...register("honorific")} className={fieldClass}>
+            <option value="">Default (Mr./Ms./Mrs.)</option>
+            <option value="Mr.">Mr.</option>
+            <option value="Ms.">Ms.</option>
+            <option value="Mrs.">Mrs.</option>
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="guardianName" className="text-sm font-medium text-slate-200">
+            Father&apos;s / guardian&apos;s name
+          </label>
+          <input
+            id="guardianName"
+            {...register("guardianName")}
+            placeholder="As on certificate (S/o, D/o, W/o)"
+            className={fieldClass}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="grade" className="text-sm font-medium text-slate-200">
+            Grade
+          </label>
+          <input id="grade" {...register("grade")} placeholder="e.g. A" className={fieldClass} />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="certificateSerial" className="text-sm font-medium text-slate-200">
+            Certificate serial (printed Cert. No.)
+          </label>
+          <input
+            id="certificateSerial"
+            {...register("certificateSerial")}
+            placeholder="Optional; defaults to registration number"
+            className={fieldClass}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1 md:col-span-2">
+          <label htmlFor="studyCentreName" className="text-sm font-medium text-slate-200">
+            Study centre name
+          </label>
+          <input id="studyCentreName" {...register("studyCentreName")} className={fieldClass} />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="centreCode" className="text-sm font-medium text-slate-200">
+            Centre code
+          </label>
+          <input id="centreCode" {...register("centreCode")} placeholder="e.g. ARC/DL/001" className={fieldClass} />
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="placeOfIssue" className="text-sm font-medium text-slate-200">
+            Place of issue
+          </label>
+          <input id="placeOfIssue" {...register("placeOfIssue")} placeholder="e.g. New Delhi" className={fieldClass} />
         </div>
 
         <div className="flex flex-col gap-1">
